@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LURK — Cannabis & Medical Marijuana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&family=Outfit:wght@200;300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon: #39ff14;
+    --neon-dim: #1aad00;
+    --neon-glow: rgba(57,255,20,0.4);
+    --neon-faint: rgba(57,255,20,0.08);
+    --black: #020802;
+    --dark: #060f06;
+    --card: #0a150a;
+    --border: rgba(57,255,20,0.18);
+    --text: #c8e8c0;
+    --muted: #5a7a55;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--neon);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+    box-shadow: 0 0 12px var(--neon), 0 0 24px var(--neon-glow);
+    mix-blend-mode: screen;
+  }
+
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(57,255,20,0.5);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.2s, height 0.2s;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9000;
+    opacity: 0.5;
+  }
+
+  /* ===== NAVBAR ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(2,8,2,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 2rem;
+    letter-spacing: 0.25em;
+    color: var(--neon);
+    text-shadow: 0 0 10px var(--neon), 0 0 30px var(--neon-glow), 0 0 60px rgba(57,255,20,0.2);
+    position: relative;
+  }
+
+  .logo::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+  }
+
+  nav ul {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+
+  nav a:hover {
+    color: var(--neon);
+    text-shadow: 0 0 8px var(--neon-glow);
+  }
+
+  .nav-cta {
+    border: 1px solid var(--neon);
+    padding: 0.5rem 1.2rem;
+    color: var(--neon) !important;
+    transition: background 0.3s !important;
+  }
+
+  .nav-cta:hover { background: var(--neon-faint); }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Animated grid background */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(57,255,20,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(57,255,20,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+
+  @keyframes gridPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* Radial glow in hero center */
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(57,255,20,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: breathe 4s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+    50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--neon);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    position: relative;
+    animation: fadeUp 0.8s ease-out both;
+  }
+
+  .hero h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(4rem, 12vw, 10rem);
+    line-height: 0.9;
+    color: var(--neon);
+    text-shadow: 0 0 20px var(--neon), 0 0 60px var(--neon-glow), 0 0 100px rgba(57,255,20,0.15);
+    letter-spacing: 0.05em;
+    position: relative;
+    animation: fadeUp 0.8s 0.1s ease-out both;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    font-weight: 200;
+    color: var(--text);
+    max-width: 600px;
+    margin: 2rem auto;
+    line-height: 1.7;
+    letter-spacing: 0.03em;
+    position: relative;
+    animation: fadeUp 0.8s 0.2s ease-out both;
+  }
+
+  .hero-badges {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+    animation: fadeUp 0.8s 0.3s ease-out both;
+  }
+
+  .badge {
+    border: 1px solid var(--border);
+    padding: 0.4rem 1.1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--neon-faint);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: fadeIn 1s 1s both;
+  }
+
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--neon), transparent);
+    animation: scrollDrop 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollDrop {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ===== SECTIONS ===== */
+  section {
+    padding: 6rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--neon);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--neon);
+    box-shadow: 0 0 6px var(--neon);
+  }
+
+  h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: white;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  h2 span { color: var(--neon); }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--neon), transparent);
+    margin: 6rem 0;
+    box-shadow: 0 0 8px var(--neon-glow);
+    opacity: 0.3;
+  }
+
+  /* ===== MOLECULAR SECTION ===== */
+  .molecule-section {
+    padding: 6rem 3rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .molecule-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    margin-bottom: 5rem;
+  }
+
+  .molecule-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* SVG THC Molecule */
+  .thc-svg {
+    width: 100%;
+    max-width: 420px;
+    filter: drop-shadow(0 0 20px rgba(57,255,20,0.4));
+    animation: rotateSlow 30s linear infinite;
+  }
+
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .molecule-ring {
+    position: absolute;
+    border: 1px solid rgba(57,255,20,0.1);
+    border-radius: 50%;
+    animation: ringExpand 3s ease-out infinite;
+  }
+
+  @keyframes ringExpand {
+    0% { transform: scale(0.8); opacity: 0.6; }
+    100% { transform: scale(1.3); opacity: 0; }
+  }
+
+  .formula-display {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.4rem;
+    color: var(--neon);
+    text-shadow: 0 0 10px var(--neon-glow);
+    margin: 1rem 0;
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== INFO CARDS ===== */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover {
+    border-color: rgba(57,255,20,0.4);
+    transform: translateY(-4px);
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-icon {
+    width: 40px; height: 40px;
+    background: var(--neon-faint);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: 1.2rem;
+    color: var(--neon);
+  }
+
+  .card h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 1.2rem;
+    color: white;
+    margin-bottom: 0.7rem;
+    letter-spacing: 0.05em;
+  }
+
+  .card p {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .card .stat {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.8rem;
+    color: var(--neon);
+    display: block;
+    margin-bottom: 0.3rem;
+    text-shadow: 0 0 10px var(--neon-glow);
+  }
+
+  /* ===== DATA TABLE ===== */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .data-table th {
+    text-align: left;
+    padding: 1rem 1.2rem;
+    color: var(--neon);
+    border-bottom: 1px solid var(--neon);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+  }
+
+  .data-table td {
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid rgba(57,255,20,0.06);
+    color: var(--text);
+    font-size: 0.78rem;
+    transition: background 0.2s;
+  }
+
+  .data-table tr:hover td { background: var(--neon-faint); }
+
+  .data-table td:first-child { color: var(--neon); }
+
+  /* ===== EFFECTS SECTION ===== */
+  .effects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+
+  .effect-cell {
+    background: var(--card);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .effect-cell:hover { background: rgba(57,255,20,0.05); }
+
+  .effect-pct {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--neon);
+    line-height: 1;
+    text-shadow: 0 0 20px var(--neon-glow);
+  }
+
+  .effect-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    display: block;
+  }
+
+  .effect-desc {
+    font-size: 0.8rem;
+    color: var(--text);
+    margin-top: 0.8rem;
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  /* ===== ENDOCANNABINOID ===== */
+  .endo-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 3rem;
+    align-items: start;
+    margin-top: 3rem;
+  }
+
+  .endo-sidebar {
+    border: 1px solid var(--border);
+    padding: 2rem;
+    background: var(--card);
+  }
+
+  .endo-sidebar h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--neon);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 10px var(--neon-glow);
+  }
+
+  .receptor-item {
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(57,255,20,0.06);
+  }
+
+  .receptor-item:last-child { border-bottom: none; }
+
+  .receptor-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--neon);
+    margin-bottom: 0.3rem;
+  }
+
+  .receptor-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .endo-content p {
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: var(--text);
+    margin-bottom: 1.2rem;
+    font-weight: 300;
+  }
+
+  .highlight-text {
+    color: var(--neon);
+    font-weight: 600;
+  }
+
+  .endo-content blockquote {
+    border-left: 2px solid var(--neon);
+    padding: 1rem 1.5rem;
+    margin: 2rem 0;
+    background: var(--neon-faint);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ===== SPECTRUM VISUAL ===== */
+  .spectrum-bar {
+    height: 6px;
+    background: linear-gradient(90deg, #39ff14, #00e5ff, #ff6600, #cc00ff, #ff0040);
+    margin: 2rem 0;
+    position: relative;
+    box-shadow: 0 0 12px rgba(57,255,20,0.4);
+  }
+
+  .cannabinoid-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .cannabinoid-item {
+    border: 1px solid var(--border);
+    padding: 1rem 1.2rem;
+    background: var(--card);
+  }
+
+  .cannabinoid-item .name {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--neon);
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .cannabinoid-item .desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ===== MEDICAL SECTION ===== */
+  .medical-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .medical-card {
+    border: 1px solid var(--border);
+    padding: 1.8rem;
+    background: var(--card);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .medical-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+
+  .medical-card:hover::after { transform: scaleX(1); }
+
+  .medical-card .condition {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  .medical-card .evidence {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--neon);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid rgba(57,255,20,0.3);
+    display: inline-block;
+  }
+
+  .medical-card .detail {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem;
+    text-align: center;
+    background: var(--dark);
+  }
+
+  .footer-logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 3rem;
+    color: var(--neon);
+    text-shadow: 0 0 20px var(--neon), 0 0 60px var(--neon-glow);
+    letter-spacing: 0.25em;
+    margin-bottom: 1rem;
+  }
+
+  .footer-disclaimer {
+    font-size: 0.7rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 1.5rem auto 0;
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .footer-links a:hover { color: var(--neon); }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--neon-dim); }
+
+  /* ===== FULL-WIDTH DIVIDER SECTIONS ===== */
+  .full-bleed {
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 3rem;
+    overflow: hidden;
+  }
+
+  .ticker {
+    display: flex;
+    gap: 4rem;
+    animation: ticker 20s linear infinite;
+    white-space: nowrap;
+  }
+
+  .ticker span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--neon);
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    nav ul { display: none; }
+    .molecule-hero { grid-template-columns: 1fr; }
+    .endo-grid { grid-template-columns: 1fr; }
+    .effects-grid { grid-template-columns: 1fr; }
+    section, .molecule-section { padding: 4rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">LURK</div>
+  <ul>
+    <li><a href="#science">Science</a></li>
+    <li><a href="#effects">Effects</a></li>
+    <li><a href="#endocannabinoid">Endocannabinoid</a></li>
+    <li><a href="#medical">Medical</a></li>
+    <li><a href="#strains">Cannabinoids</a></li>
+    <li><a href="#medical" class="nav-cta">Learn More</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-eyebrow">// Medical Cannabis — Science & Education</div>
+  <h1>LURK</h1>
+  <p class="hero-sub">Explore the molecular science of cannabis. Understand what THC does in your body, why it works, and how medical research is unlocking its therapeutic potential.</p>
+  <div class="hero-badges">
+    <span class="badge">C₂₁H₃₀O₂</span>
+    <span class="badge">Δ⁹-THC</span>
+    <span class="badge">MW: 314.46 g/mol</span>
+    <span class="badge">Phytocannabinoid</span>
+    <span class="badge">CB1 / CB2 Agonist</span>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="full-bleed">
+  <div class="ticker">
+    <span>Δ⁹-Tetrahydrocannabinol</span>
+    <span>///</span>
+    <span>Molecular Weight: 314.46 g/mol</span>
+    <span>///</span>
+    <span>Melting Point: 157–160°C</span>
+    <span>///</span>
+    <span>Boiling Point: 157°C</span>
+    <span>///</span>
+    <span>Solubility: Lipophilic</span>
+    <span>///</span>
+    <span>21 Carbon Atoms · 30 Hydrogen Atoms · 2 Oxygen Atoms</span>
+    <span>///</span>
+    <span>Δ⁹-Tetrahydrocannabinol</span>
+    <span>///</span>
+    <span>Molecular Weight: 314.46 g/mol</span>
+    <span>///</span>
+    <span>Melting Point: 157–160°C</span>
+    <span>///</span>
+    <span>Boiling Point: 157°C</span>
+    <span>///</span>
+    <span>Solubility: Lipophilic</span>
+    <span>///</span>
+    <span>21 Carbon Atoms · 30 Hydrogen Atoms · 2 Oxygen Atoms</span>
+    <span>///</span>
+  </div>
+</div>
+
+<!-- MOLECULAR SCIENCE SECTION -->
+<div class="molecule-section" id="science">
+  <div class="section-label">01 — Molecular Structure</div>
+  <h2>The Anatomy of <span>THC</span></h2>
+
+  <div class="molecule-hero">
+    <div>
+      <div class="formula-display">C₂₁H₃₀O₂</div>
+      <p style="font-size:0.95rem; line-height:1.9; color:var(--text); font-weight:300; margin-bottom:1.2rem;">
+        Delta-9-tetrahydrocannabinol (THC) is the primary psychoactive compound in cannabis. Its unique tricyclic structure — comprising a benzene ring, a cyclohexene ring, and a pyran ring — is the molecular key that fits your body's own endocannabinoid receptors.
+      </p>
+      <p style="font-size:0.95rem; line-height:1.9; color:var(--text); font-weight:300; margin-bottom:1.2rem;">
+        The molecule is highly lipophilic (fat-soluble), meaning it easily crosses the blood-brain barrier and can accumulate in fatty tissues — which is why THC metabolites are detectable for weeks after use.
+      </p>
+      <div class="formula-display" style="font-size:0.9rem; color:var(--muted);">Δ⁹-THC — IUPAC: (−)-trans-Δ⁹-tetrahydrocannabinol</div>
+    </div>
+
+    <div class="molecule-visual">
+      <!-- THC Molecule SVG -->
+      <svg class="thc-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <!-- Rings outline -->
+        <!-- Benzene ring (left) -->
+        <polygon points="60,150 85,107 135,107 160,150 135,193 85,193" fill="none" stroke="#39ff14" stroke-width="2"/>
+        <!-- Cyclohexene ring (center) -->
+        <polygon points="160,150 185,107 235,107 260,150 235,193 185,193" fill="none" stroke="#39ff14" stroke-width="2"/>
+        <!-- Pyran ring (top right) -->
+        <polygon points="185,107 210,64 260,64 260,107" fill="none" stroke="#1aad00" stroke-width="1.5"/>
+
+        <!-- Atoms -->
+        <circle cx="60" cy="150" r="6" fill="#39ff14" opacity="0.9"/>
+        <circle cx="85" cy="107" r="5" fill="#39ff14" opacity="0.7"/>
+        <circle cx="135" cy="107" r="5" fill="#39ff14" opacity="0.7"/>
+        <circle cx="160" cy="150" r="7" fill="#39ff14" opacity="1"/>
+        <circle cx="135" cy="193" r="5" fill="#39ff14" opacity="0.7"/>
+        <circle cx="85" cy="193" r="5" fill="#39ff14" opacity="0.7"/>
+        <circle cx="185" cy="107" r="6" fill="#1aad00" opacity="0.9"/>
+        <circle cx="235" cy="107" r="5" fill="#39ff14" opacity="0.7"/>
+        <circle cx="260" cy="150" r="7" fill="#39ff14" opacity="1"/>
+        <circle cx="235" cy="193" r="5" fill="#39ff14" opacity="0.7"/>
+        <circle cx="185" cy="193" r="5" fill="#39ff14" opacity="0.7"/>
+        <!-- Oxygen atoms -->
+        <circle cx="210" cy="64" r="8" fill="#00ff88" opacity="1"/>
+        <circle cx="260" cy="64" r="8" fill="#00ff88" opacity="1"/>
+        <!-- Carbon tail -->
+        <line x1="60" y1="150" x2="20" y2="150" stroke="#39ff14" stroke-width="1.5"/>
+        <line x1="20" y1="150" x2="5" y2="130" stroke="#1aad00" stroke-width="1"/>
+        <line x1="20" y1="150" x2="5" y2="170" stroke="#1aad00" stroke-width="1"/>
+        <circle cx="20" cy="150" r="4" fill="#1aad00" opacity="0.8"/>
+        <!-- Labels -->
+        <text x="205" y="60" font-family="monospace" font-size="9" fill="#00ff88">O</text>
+        <text x="256" y="60" font-family="monospace" font-size="9" fill="#00ff88">O</text>
+        <text x="152" y="155" font-family="monospace" font-size="7" fill="#000" font-weight="bold">C</text>
+        <!-- Double bond indicator on benzene -->
+        <line x1="95" y1="110" x2="125" y2="110" stroke="#39ff14" stroke-width="1" opacity="0.4"/>
+        <line x1="90" y1="190" x2="130" y2="190" stroke="#39ff14" stroke-width="1" opacity="0.4"/>
+        <!-- Glow dots -->
+        <circle cx="160" cy="150" r="12" fill="none" stroke="#39ff14" stroke-width="0.5" opacity="0.3">
+          <animate attributeName="r" values="12;20;12" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.3;0;0.3" dur="2s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+      <div class="molecule-ring" style="width:280px;height:280px;"></div>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">⬡</div>
+      <h3>Tricyclic Structure</h3>
+      <p>THC is built on three fused rings: a resorcinol (benzene-type) ring, a terpene (cyclohexene) ring, and an oxygen-containing pyran ring. This configuration enables its precise binding to cannabinoid receptors.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h3>Stereochemistry</h3>
+      <p>THC has a specific 3D arrangement — only the (−)-trans isomer is biologically active. The position of the double bond at the Δ⁹ carbon position is critical. Moving it even one position creates a weaker compound (Δ⁸-THC).</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧬</div>
+      <h3>Alkyl Side Chain</h3>
+      <p>A pentyl (5-carbon) chain at the C-3 position is essential for potency. Synthetic variants with longer chains (like THCP with 7 carbons) bind receptors with dramatically higher affinity — up to 33× stronger.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💧</div>
+      <h3>Lipophilicity</h3>
+      <p>THC's high lipid solubility (LogP ≈ 7) allows it to dissolve in fat and rapidly cross biological membranes. Its partition coefficient explains why it accumulates in brain tissue and fatty cells throughout the body.</p>
+    </div>
+  </div>
+</div>
+
+<!-- DATA TABLE -->
+<section>
+  <div class="section-label">02 — Chemical Data</div>
+  <h2>Molecular <span>Properties</span></h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Property</th>
+        <th>Value</th>
+        <th>Significance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Molecular Formula</td>
+        <td>C₂₁H₃₀O₂</td>
+        <td>21 carbons, 30 hydrogens, 2 oxygens</td>
+      </tr>
+      <tr>
+        <td>Molecular Weight</td>
+        <td>314.46 g/mol</td>
+        <td>Mid-size lipophilic molecule</td>
+      </tr>
+      <tr>
+        <td>Melting Point</td>
+        <td>157–160°C</td>
+        <td>Solid at room temperature</td>
+      </tr>
+      <tr>
+        <td>Boiling Point</td>
+        <td>~157°C (at 0.05 mmHg)</td>
+        <td>Vaporization temperature for inhalation</td>
+      </tr>
+      <tr>
+        <td>LogP (Lipophilicity)</td>
+        <td>≈ 7.0</td>
+        <td>Highly fat-soluble, crosses BBB easily</td>
+      </tr>
+      <tr>
+        <td>Half-life (plasma)</td>
+        <td>1.6–57 hours</td>
+        <td>Varies widely by frequency of use</td>
+      </tr>
+      <tr>
+        <td>Primary Metabolite</td>
+        <td>11-OH-THC</td>
+        <td>Also psychoactive; formed in liver</td>
+      </tr>
+      <tr>
+        <td>Secondary Metabolite</td>
+        <td>THC-COOH</td>
+        <td>Inactive; detectable in urine for weeks</td>
+      </tr>
+      <tr>
+        <td>CYP Enzyme</td>
+        <td>CYP2C9 / CYP3A4</td>
+        <td>Primary hepatic metabolizers</td>
+      </tr>
+      <tr>
+        <td>Receptor Affinity (CB1)</td>
+        <td>Ki ≈ 35–80 nM</td>
+        <td>Partial agonist at CB1 receptors</td>
+      </tr>
+      <tr>
+        <td>Receptor Affinity (CB2)</td>
+        <td>Ki ≈ 3.9–75 nM</td>
+        <td>Partial agonist at CB2 receptors</td>
+      </tr>
+      <tr>
+        <td>Optical Rotation</td>
+        <td>[α]D = −150°</td>
+        <td>Strongly levorotatory</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ENDOCANNABINOID SYSTEM -->
+<section id="endocannabinoid">
+  <div class="section-label">03 — Receptor Binding</div>
+  <h2>The <span>Endocannabinoid</span> System</h2>
+
+  <div class="endo-grid">
+    <div class="endo-sidebar">
+      <h3>Receptors</h3>
+      <div class="receptor-item">
+        <div class="receptor-name">CB1 Receptor</div>
+        <div class="receptor-desc">Primarily in brain & CNS. Mediates psychoactive effects, memory, appetite, pain perception, and motor control. THC acts as a partial agonist.</div>
+      </div>
+      <div class="receptor-item">
+        <div class="receptor-name">CB2 Receptor</div>
+        <div class="receptor-desc">Primarily in immune system & peripheral tissues. Modulates inflammation and immune response. Less psychoactive effect when activated.</div>
+      </div>
+      <div class="receptor-item">
+        <div class="receptor-name">TRPV1</div>
+        <div class="receptor-desc">Capsaicin receptor. THC can activate TRPV1 channels, contributing to analgesic (pain-relief) effects independent of CB receptors.</div>
+      </div>
+      <div class="receptor-item">
+        <div class="receptor-name">GPR55</div>
+        <div class="receptor-desc">Orphan receptor sometimes called "CB3." THC interacts with GPR55 which may influence cancer cell proliferation and bone density.</div>
+      </div>
+      <div class="receptor-item">
+        <div class="receptor-name">Anandamide (AEA)</div>
+        <div class="receptor-desc">Your body's natural CB1 agonist — "the bliss molecule." THC mimics and amplifies anandamide's effects by binding the same receptors.</div>
+      </div>
+    </div>
+
+    <div class="endo-content">
+      <p>The endocannabinoid system (ECS) is a complex biological signaling network present in all mammals. It regulates fundamental processes including mood, memory, appetite, sleep, immune function, and pain sensation.</p>
+      <p>THC achieves its effects primarily by mimicking your body's own <span class="highlight-text">endogenous cannabinoids</span> — specifically anandamide (N-arachidonoyl-ethanolamine). When THC binds to CB1 receptors, it acts as a <span class="highlight-text">partial agonist</span>, meaning it activates the receptor but not to the same degree as some synthetic cannabinoids.</p>
+      <blockquote>
+        "THC's partial agonism at CB1 is actually a safety feature — it creates a ceiling on receptor activation that contributes to cannabis's remarkably low acute toxicity profile compared to most other psychoactive substances."
+      </blockquote>
+      <p>The retrograde signaling mechanism is particularly fascinating. When a neuron fires too much, it releases endocannabinoids that travel <span class="highlight-text">backwards</span> across the synapse to suppress the overactive upstream neuron. THC hijacks this homeostatic system, which explains both therapeutic effects (reduced anxiety, pain relief) and side effects (short-term memory impairment).</p>
+      <p>CB1 receptors are notably <span class="highlight-text">absent from the brainstem</span> — the region controlling breathing and heart rate. This is why no lethal dose of THC from cannabis inhalation has ever been recorded, unlike opioids which bind to receptors in the brainstem's respiratory control centers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EFFECTS SECTION -->
+<div class="full-bleed" id="effects" style="padding:4rem 3rem;">
+  <section style="max-width:1200px; margin:0 auto; padding:0;">
+    <div class="section-label">04 — Pharmacological Effects</div>
+    <h2>How THC <span>Affects</span> the Body</h2>
+    <div class="effects-grid">
+      <div class="effect-cell">
+        <span class="effect-pct">~30</span>
+        <span class="effect-label">min</span>
+        <p class="effect-desc">Peak plasma concentration after inhalation. Onset is rapid (minutes), with effects lasting 2–4 hours depending on dose and tolerance.</p>
+      </div>
+      <div class="effect-cell">
+        <span class="effect-pct">CB1</span>
+        <span class="effect-label">Primary Target</span>
+        <p class="effect-desc">Hippocampus (memory), prefrontal cortex (cognition), basal ganglia (movement), and nucleus accumbens (reward/dopamine).</p>
+      </div>
+      <div class="effect-cell">
+        <span class="effect-pct">11x</span>
+        <span class="effect-label">Oral Potency</span>
+        <p class="effect-desc">11-OH-THC (edible metabolite) is more potent and longer-lasting than inhaled THC. Explains why edibles hit harder and last longer.</p>
+      </div>
+      <div class="effect-cell">
+        <span class="effect-pct">↑DA</span>
+        <span class="effect-label">Dopamine Effect</span>
+        <p class="effect-desc">THC indirectly increases dopamine release by suppressing inhibitory GABA neurons in the ventral tegmental area — the brain's reward circuit.</p>
+      </div>
+      <div class="effect-cell">
+        <span class="effect-pct">↓GABA</span>
+        <span class="effect-label">Inhibitory Tone</span>
+        <p class="effect-desc">Reduced GABAergic signaling leads to increased neural excitability in some regions, contributing to both heightened sensory perception and anxiogenic effects at high doses.</p>
+      </div>
+      <div class="effect-cell">
+        <span class="effect-pct">30d+</span>
+        <span class="effect-label">Detection Window</span>
+        <p class="effect-desc">THC-COOH stored in fat tissue is slowly released and can be detected in urine for 30+ days in chronic users even after complete cessation.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- CANNABINOIDS SPECTRUM -->
+<section id="strains">
+  <div class="section-label">05 — Full Spectrum</div>
+  <h2>Beyond THC: The <span>Cannabinoid</span> Family</h2>
+  <p style="font-size:0.95rem; line-height:1.9; color:var(--text); font-weight:300; max-width:720px;">Cannabis contains over 100 identified cannabinoids. These compounds interact synergistically — an effect researchers call the "entourage effect" — producing outcomes that THC alone cannot replicate.</p>
+  <div class="spectrum-bar"></div>
+  <div class="cannabinoid-list">
+    <div class="cannabinoid-item">
+      <div class="name">THC (Δ⁹-THC)</div>
+      <div class="desc">Primary psychoactive. Pain relief, anti-nausea, appetite stimulation. Partial CB1/CB2 agonist.</div>
+    </div>
+    <div class="cannabinoid-item">
+      <div class="name">CBD</div>
+      <div class="desc">Non-intoxicating. Anxiolytic, anti-inflammatory, anti-epileptic. Modulates THC's effects. CB1 negative allosteric modulator.</div>
+    </div>
+    <div class="cannabinoid-item">
+      <div class="name">CBG</div>
+      <div class="desc">"Mother cannabinoid" — precursor to THC & CBD. Potential antibacterial, neuroprotective, anti-inflammatory properties.</div>
+    </div>
+    <div class="cannabinoid-item">
+      <div class="name">CBN</div>
+      <div class="desc">Oxidized THC metabolite. Mildly psychoactive. Sedative properties. Highest concentration in aged cannabis.</div>
+    </div>
+    <div class="cannabinoid-item">
+      <div class="name">CBC</div>
+      <div class="desc">Non-psychoactive. Binds TRPA1 & TRPV1 channels. Anti-inflammatory and potential antidepressant effects.</div>
+    </div>
+    <div class="cannabinoid-item">
+      <div class="name">THCV</div>
+      <div class="desc">Shorter side chain = CB1 antagonist at low doses, agonist at high doses. Appetite suppressant, may help regulate blood sugar.</div>
+    </div>
+    <div class="cannabinoid-item">
+      <div class="name">THCP</div>
+      <div class="desc">7-carbon side chain discovered 2019. Binds CB1 with ~33× greater affinity than Δ⁹-THC. Highly potent.</div>
+    </div>
+    <div class="cannabinoid-item">
+      <div class="name">CBDA / THCA</div>
+      <div class="desc">Acidic precursors in raw cannabis. Non-psychoactive. Decarboxylation (heat) converts them to CBD/THC. Anti-inflammatory in raw form.</div>
+    </div>
+  </div>
+</section>
+
+<!-- MEDICAL SECTION -->
+<section id="medical">
+  <div class="section-label">06 — Medical Applications</div>
+  <h2>Evidence-Based <span>Medical Uses</span></h2>
+  <p style="font-size:0.95rem; line-height:1.9; color:var(--text); font-weight:300; max-width:720px; margin-bottom:0.5rem;">Clinical evidence for THC and cannabinoids ranges from FDA-approved treatments to promising ongoing research. Always consult a licensed medical professional.</p>
+  <div class="medical-grid">
+    <div class="medical-card">
+      <div class="evidence">Strong Evidence</div>
+      <div class="condition">Chronic Pain</div>
+      <div class="detail">THC modulates pain perception via CB1 receptors in the periaqueductal gray and spinal cord. Particularly effective for neuropathic pain that resists conventional treatments.</div>
+    </div>
+    <div class="medical-card">
+      <div class="evidence">FDA Approved</div>
+      <div class="condition">Chemotherapy Nausea</div>
+      <div class="detail">Dronabinol (synthetic THC) is FDA-approved for chemotherapy-induced nausea and vomiting (CINV). Mechanism involves CB1 receptors in the dorsal vagal complex and nucleus tractus solitarius.</div>
+    </div>
+    <div class="medical-card">
+      <div class="evidence">FDA Approved</div>
+      <div class="condition">AIDS-Related Anorexia</div>
+      <div class="detail">Dronabinol approved for appetite stimulation in AIDS patients. THC activates hypothalamic CB1 receptors, increasing appetite signaling and promoting caloric intake.</div>
+    </div>
+    <div class="medical-card">
+      <div class="evidence">Strong Evidence</div>
+      <div class="condition">Multiple Sclerosis Spasticity</div>
+      <div class="detail">Nabiximols (Sativex) — THC+CBD oromucosal spray — is approved in many countries for MS spasticity. Reduces muscle stiffness and spasms via CB1 receptor-mediated inhibition.</div>
+    </div>
+    <div class="medical-card">
+      <div class="evidence">Moderate Evidence</div>
+      <div class="condition">PTSD</div>
+      <div class="detail">THC may suppress fear memories by modulating amygdala activity. Several US states include PTSD as a qualifying condition for medical cannabis. Clinical trials ongoing.</div>
+    </div>
+    <div class="medical-card">
+      <div class="evidence">Moderate Evidence</div>
+      <div class="condition">Glaucoma</div>
+      <div class="detail">THC reduces intraocular pressure by up to 25% for 3–4 hours. While effective, short duration limits utility compared to modern glaucoma medications.</div>
+    </div>
+    <div class="medical-card">
+      <div class="evidence">Emerging Research</div>
+      <div class="condition">Neurodegenerative Disease</div>
+      <div class="detail">Preclinical evidence shows THC may reduce amyloid-beta plaques in Alzheimer's models and demonstrate neuroprotective properties via anti-inflammatory and antioxidant mechanisms.</div>
+    </div>
+    <div class="medical-card">
+      <div class="evidence">Emerging Research</div>
+      <div class="condition">Oncology</div>
+      <div class="detail">In vitro and animal studies show cannabinoids can induce apoptosis in cancer cells and inhibit angiogenesis. Human clinical trials are in early stages. THC is not a proven cancer treatment.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">LURK</div>
+  <div class="footer-links">
+    <a href="#science">Science</a>
+    <a href="#endocannabinoid">Endocannabinoid System</a>
+    <a href="#effects">Effects</a>
+    <a href="#strains">Cannabinoids</a>
+    <a href="#medical">Medical Research</a>
+  </div>
+  <p class="footer-disclaimer">
+    This website is for educational and informational purposes only. Cannabis laws vary by jurisdiction. Medical information provided is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider before using any cannabis product for medical purposes. LURK does not sell cannabis products.
+  </p>
+  <p style="font-family:'Share Tech Mono',monospace; font-size:0.55rem; color:var(--muted); margin-top:2rem; letter-spacing:0.2em; text-transform:uppercase;">
+    © 2025 LURK — Cannabis Science & Education
+  </p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Hover effects on links
+  document.querySelectorAll('a, button, .card, .medical-card, .effect-cell').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px';
+      cursor.style.height = '20px';
+      ring.style.width = '54px';
+      ring.style.height = '54px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px';
+      cursor.style.height = '12px';
+      ring.style.width = '36px';
+      ring.style.height = '36px';
+    });
+  });
+
+  // Scroll reveal animation
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.card, .medical-card, .cannabinoid-item, .effect-cell, .receptor-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
